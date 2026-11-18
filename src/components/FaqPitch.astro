@@ -1,0 +1,84 @@
+---
+export const pitchFaqItems = [
+  {
+    q: "How do you calculate roof pitch?",
+    a: "Roof pitch is rise over run. Measure the vertical rise for a horizontal run (often over 12 inches). Pitch X/12 = 12 × (rise ÷ run). Angle in degrees = atan(rise ÷ run). Slope percent = 100 × (rise ÷ run). Rafter length (hypotenuse) = √(rise² + run²). Pitch multiplier = rafter ÷ run.",
+  },
+  {
+    q: "What is a 4/12 roof pitch?",
+    a: "A 4/12 pitch rises 4 units for every 12 units of horizontal run — also written 4:12. That is about 18.43°, a slope of roughly 33.3%, and a pitch multiplier near 1.054. It is a common low-to-moderate residential pitch in the U.S.",
+  },
+  {
+    q: "What does a 4/12 roof look like?",
+    a: "Visually, a 4/12 roof is a gentle slope — steeper than a nearly flat 2/12, but milder than a 6/12 or 8/12. On this calculator, set pitch to 4 (or rise 4 and run 12) and watch the live diagram: the triangle shows the relative rise, run, and rafter.",
+  },
+  {
+    q: "What pitch is 22.5 degrees?",
+    a: "An angle of 22.5° corresponds to a pitch of about 4.97/12 (rise ≈ run × tan(22.5°)). Use the Angle drive mode with run defaulting to 12 (editable) to see pitch, slope %, rafter length, and multiplier update together.",
+  },
+  {
+    q: "What is a pitch multiplier?",
+    a: "The pitch multiplier is rafter length ÷ run, equal to √(1 + (rise ÷ run)²). Carpenters multiply a horizontal span (or overhang measured horizontally) by this factor to get length along the slope.",
+  },
+  {
+    q: "How is rafter length calculated?",
+    a: "For the right triangle of rise and run, rafter length = √(rise² + run²). On the rafter page, optional overhang is measured horizontally; extra length along the slope = overhang × multiplier, so total rafter ≈ hypotenuse + that add.",
+  },
+  {
+    q: "Is this calculator code-compliant or engineering-approved?",
+    a: "No. Results are educational geometry estimates only — not engineering calculations and not building-code compliance checks. Always verify with local building codes and a licensed professional before cutting lumber or ordering materials.",
+  },
+];
+
+/** Overhang-focused FAQ for the rafter twin page. */
+export const rafterFaqItems = [
+  {
+    q: "How is rafter length calculated?",
+    a: "For the right triangle of rise and run, rafter length = √(rise² + run²). Equivalently, rafter = run × pitch multiplier, where multiplier = √(1 + (rise ÷ run)²).",
+  },
+  {
+    q: "How does horizontal overhang affect total rafter length?",
+    a: "On this page, overhang is measured horizontally (along the run). Extra length along the slope = overhang × pitch multiplier. Total rafter ≈ triangle hypotenuse + that add. If your tape measures overhang along the slope, measure directly instead of using the horizontal add.",
+  },
+  {
+    q: "What is a pitch multiplier?",
+    a: "The pitch multiplier is rafter ÷ run = √(1 + (rise ÷ run)²). Multiply a horizontal overhang (or span) by it to get length along the slope. Example: 4/12 has a multiplier ≈ 1.054.",
+  },
+  {
+    q: "Can I drive from pitch, angle, or slope %?",
+    a: "Yes. Same bidirectional modes as the roof pitch calculator: rise + run, pitch X/12, angle in degrees, or slope percent. Run defaults to 12 (editable) when driving from pitch, angle, or slope %.",
+  },
+  {
+    q: "What units can I use?",
+    a: "Inches, feet, or centimetres. Switching units rescales length fields (rise, run, overhang) and length outputs. Pitch X/12, degrees, and slope % stay the same because they are ratios or angles.",
+  },
+  {
+    q: "Is this calculator code-compliant or engineering-approved?",
+    a: "No. Results are educational geometry estimates only — not engineering calculations and not building-code compliance checks. Always verify with local building codes and a licensed professional before cutting lumber or ordering materials.",
+  },
+];
+
+interface Props {
+  /** "pitch" (home) or "rafter" (overhang-focused twin). */
+  variant?: "pitch" | "rafter";
+}
+
+const { variant = "pitch" } = Astro.props;
+const items = variant === "rafter" ? rafterFaqItems : pitchFaqItems;
+const heading = variant === "rafter" ? "FAQ" : "FAQ";
+const blurb =
+  variant === "rafter"
+    ? "Rafter length, horizontal overhang, multiplier, units, and disclaimers."
+    : "Pitch, angle, 4/12, 22.5°, multiplier, and disclaimers.";
+---
+
+<section id="faq" class="faq mt-12" aria-labelledby="faq-heading">
+  <h2 id="faq-heading" class="mb-2 text-xl">{heading}</h2>
+  <p class="mb-4 text-sm text-mute">{blurb}</p>
+  {items.map((item) => (
+    <details>
+      <summary>{item.q}</summary>
+      <div class="answer">{item.a}</div>
+    </details>
+  ))}
+</section>

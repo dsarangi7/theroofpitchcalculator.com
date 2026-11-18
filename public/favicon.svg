@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#8B5E3C"/>
+  <g fill="none" stroke="#FFFBF5" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <!-- roof triangle -->
+    <path d="M96 340 L256 140 L416 340"/>
+    <path d="M96 340 L416 340"/>
+    <!-- rise tick -->
+    <path d="M416 340 L416 220" stroke-width="22"/>
+  </g>
+  <text x="256" y="420" text-anchor="middle" font-family="Georgia,serif"
+        font-size="56" font-weight="700" fill="#FFFBF5" letter-spacing="-1">4/12</text>
+</svg>

@@ -1,0 +1,26 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout
+  title="Contact | The Roof Pitch Calculator"
+  description="Contact The Roof Pitch Calculator. Feedback and corrections welcome. We cannot provide engineering or code approval."
+  canonicalPath="/contact/"
+>
+  <SiteHeader slot="header" current="contact" />
+  <div class="site-wrap prose-seo py-10">
+    <h1 class="text-3xl tracking-tight">Contact</h1>
+    <p class="mt-4">
+      For site feedback or corrections: email
+      <a href="mailto:hello@theroofpitchcalculator.com">hello@theroofpitchcalculator.com</a>
+      (forwarding can be configured via Cloudflare Email Routing once DNS is live).
+    </p>
+    <p>
+      We cannot provide engineering calculations, stamp drawings, or confirm building-code compliance for your project.
+      For those questions, contact a licensed professional and your local building department.
+    </p>
+  </div>
+  <SiteFooter slot="footer" />
+</BaseLayout>

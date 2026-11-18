@@ -1,0 +1,27 @@
+---
+interface Props {
+  current?: "home" | "rafter" | "about" | "contact" | "none";
+}
+const { current = "none" } = Astro.props;
+const year = new Date().getFullYear();
+const faqHref = current === "rafter" ? "/rafter-length-calculator/#faq" : "/#faq";
+---
+
+<footer class="mt-16 border-t border-hairline bg-canvas-elevated">
+  <div class="site-wrap py-10 text-sm text-mute">
+    <p class="mb-3 text-body">
+      Educational <strong class="font-medium text-ink">roof pitch and rafter estimate</strong> only.
+      Not engineering advice. Not a substitute for local building codes or a licensed professional.
+    </p>
+    <div class="flex flex-wrap gap-x-4 gap-y-2">
+      <a href="/" class="text-mute no-underline hover:text-ink">Roof pitch calculator</a>
+      <a href="/rafter-length-calculator/" class="text-mute no-underline hover:text-ink">Rafter length</a>
+      <a href={faqHref} class="text-mute no-underline hover:text-ink">FAQ</a>
+      <a href="/about/" class="text-mute no-underline hover:text-ink">About</a>
+      <a href="/privacy/" class="text-mute no-underline hover:text-ink">Privacy</a>
+      <a href="/disclaimer/" class="text-mute no-underline hover:text-ink">Disclaimer</a>
+      <a href="/contact/" class="text-mute no-underline hover:text-ink">Contact</a>
+    </div>
+    <p class="mt-6">&copy; {year} The Roof Pitch Calculator · theroofpitchcalculator.com</p>
+  </div>
+</footer>

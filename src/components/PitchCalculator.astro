@@ -1,0 +1,582 @@
+---
+interface Props {
+  /** When true, show horizontal overhang field and total rafter output (rafter page). */
+  showOverhang?: boolean;
+  heading?: string;
+}
+const {
+  showOverhang = false,
+  heading = "Calculate roof pitch",
+} = Astro.props;
+const formId = showOverhang ? "rpc-rafter" : "rpc-pitch";
+---
+
+<section class="card" aria-labelledby={`${formId}-heading`} data-rpc data-show-overhang={showOverhang ? "1" : "0"}>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 id={`${formId}-heading`} class="mb-1 text-xl">{heading}</h2>
+      <p class="text-sm text-mute">
+        Drive from <strong class="text-ink">rise + run</strong>, <strong class="text-ink">pitch X/12</strong>,
+        <strong class="text-ink">angle</strong>, or <strong class="text-ink">slope %</strong>. Diagram updates live.
+      </p>
+    </div>
+    <div class="unit-toggle" role="group" aria-label="Length units">
+      <button type="button" data-unit="inches" class="active" aria-pressed="true">Inches</button>
+      <button type="button" data-unit="feet" aria-pressed="false">Feet</button>
+      <button type="button" data-unit="cm" aria-pressed="false">cm</button>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="alert alert-info mt-4" role="status">
+      JavaScript is off, so the live calculator will not update. Use the worked examples in the page guide below
+      (and the pitch chart) for static reference values.
+    </div>
+  </noscript>
+
+  <form id={formId} class="mt-5" novalidate>
+    <fieldset>
+      <legend class="text-sm font-semibold text-ink">Drive from</legend>
+      <div class="mode-toggle" role="tablist" aria-label="Input mode">
+        <button type="button" id={`${formId}-tab-rise-run`} data-mode="rise-run" class="active" role="tab" aria-selected="true" aria-controls={`${formId}-fields`} tabindex="0">Rise + Run</button>
+        <button type="button" id={`${formId}-tab-pitch`} data-mode="pitch" role="tab" aria-selected="false" aria-controls={`${formId}-fields`} tabindex="-1">Pitch X/12</button>
+        <button type="button" id={`${formId}-tab-angle`} data-mode="angle" role="tab" aria-selected="false" aria-controls={`${formId}-fields`} tabindex="-1">Angle °</button>
+        <button type="button" id={`${formId}-tab-slope`} data-mode="slope" role="tab" aria-selected="false" aria-controls={`${formId}-fields`} tabindex="-1">Slope %</button>
+      </div>
+    </fieldset>
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-2" data-fields id={`${formId}-fields`} role="tabpanel" aria-labelledby={`${formId}-tab-rise-run`}>
+      <div class="field" data-show="rise-run">
+        <label for={`${formId}-rise`}>Rise <span class="font-normal text-mute" data-unit-label>(in)</span></label>
+        <input type="number" id={`${formId}-rise`} name="rise" min="0" step="any" value="4" inputmode="decimal" />
+        <span class="hint">Vertical rise of the triangle.</span>
+      </div>
+      <div class="field" data-show="rise-run pitch angle slope">
+        <label for={`${formId}-run`}>Run <span class="font-normal text-mute" data-unit-label>(in)</span></label>
+        <input type="number" id={`${formId}-run`} name="run" min="0.0001" step="any" value="12" inputmode="decimal" />
+        <span class="hint" data-run-hint>Horizontal run. Defaults to 12 (editable) when driving from pitch / angle / slope %.</span>
+      </div>
+      <div class="field hidden" data-show="pitch">
+        <label for={`${formId}-pitch`}>Pitch X in X/12</label>
+        <input type="number" id={`${formId}-pitch`} name="pitch" min="0" step="any" value="4" inputmode="decimal" />
+        <span class="hint">e.g. 4 for a 4/12 roof. Sets rise = X × (run ÷ 12).</span>
+      </div>
+      <div class="field hidden" data-show="angle">
+        <label for={`${formId}-angle`}>Angle (degrees)</label>
+        <input type="number" id={`${formId}-angle`} name="angle" min="0" max="89.999" step="any" value="22.5" inputmode="decimal" />
+        <span class="hint">Keep under 90°. Rise = run × tan(θ).</span>
+      </div>
+      <div class="field hidden" data-show="slope">
+        <label for={`${formId}-slope`}>Slope percent</label>
+        <input type="number" id={`${formId}-slope`} name="slope" min="0" step="any" value="33.333" inputmode="decimal" />
+        <span class="hint">Slope % = 100 × (rise ÷ run). Rise = run × (s ÷ 100).</span>
+      </div>
+      {showOverhang && (
+        <div class="field sm:col-span-2">
+          <label for={`${formId}-overhang`}>
+            Overhang (horizontal) <span class="font-normal text-mute" data-unit-label>(in)</span>
+          </label>
+          <input type="number" id={`${formId}-overhang`} name="overhang" min="0" step="any" value="0" inputmode="decimal" />
+          <span class="hint">
+            Measured <strong class="text-ink">horizontally</strong> (run direction). Extra length along the slope =
+            overhang × pitch multiplier. Leave empty for 0.
+          </span>
+        </div>
+      )}
+    </div>
+
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="submit" class="btn-primary">Calculate</button>
+      <button type="button" class="btn-ghost" data-reset>Reset to 4/12</button>
+    </div>
+  </form>
+
+  <div class="alert alert-danger mt-5" data-error hidden role="alert"></div>
+
+  <div class="diagram-frame mt-6" data-diagram-frame aria-hidden="false">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-cedar">Live diagram</p>
+    <svg
+      data-diagram
+      viewBox="0 0 420 280"
+      class="mx-auto h-auto w-full max-w-lg"
+      role="img"
+      aria-label="Right triangle showing rise, run, rafter, and pitch angle"
+    >
+      <defs>
+        <marker id={`${formId}-arrow`} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="var(--diag-cedar)" />
+        </marker>
+      </defs>
+      <!-- soft ground -->
+      <rect x="0" y="0" width="420" height="280" fill="var(--diag-bg)" rx="8" />
+      <!-- triangle fill -->
+      <polygon data-tri-fill points="60,220 320,220 320,80" fill="var(--diag-fill)" fill-opacity="0.35" stroke="none" />
+      <!-- run base -->
+      <line data-run-line x1="60" y1="220" x2="320" y2="220" stroke="var(--diag-ink)" stroke-width="2.5" />
+      <!-- rise -->
+      <line data-rise-line x1="320" y1="220" x2="320" y2="80" stroke="var(--diag-ink)" stroke-width="2.5" />
+      <!-- rafter hyp -->
+      <line data-raf-line x1="60" y1="220" x2="320" y2="80" stroke="var(--diag-cedar)" stroke-width="3" />
+      <!-- angle wedge -->
+      <path data-angle-arc d="" fill="var(--diag-cedar)" fill-opacity="0.2" stroke="var(--diag-cedar)" stroke-width="1.5" />
+      <!-- labels -->
+      <text data-label-run x="190" y="248" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="var(--diag-ink)">run</text>
+      <text data-label-rise x="348" y="155" text-anchor="start" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600" fill="var(--diag-ink)">rise</text>
+      <text data-label-raf x="165" y="130" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="var(--diag-cedar-deep)">rafter</text>
+      <text data-label-angle x="100" y="205" text-anchor="start" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="600" fill="var(--diag-cedar)">θ</text>
+      <text data-label-pitch x="210" y="30" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="18" font-weight="600" fill="var(--diag-ink)">4/12</text>
+    </svg>
+    <p class="mt-2 text-center text-xs text-mute" data-diagram-caption>Right triangle · labels update with your inputs</p>
+  </div>
+
+  <div class="mt-6" data-results>
+    <div class="result-hero mb-4">
+      <p class="text-sm text-mute">Roof pitch</p>
+      <p class="amount tabular-nums" data-out-pitch>4/12</p>
+      <p class="mt-1 text-sm text-mute" data-out-pitch-alt>also 4:12</p>
+    </div>
+    <div class="rounded-[6px] border border-hairline">
+      <div class="result-row px-3">
+        <span class="k">Angle</span>
+        <span class="v" data-out-deg>—</span>
+      </div>
+      <div class="result-row px-3">
+        <span class="k">Slope</span>
+        <span class="v" data-out-slope>—</span>
+      </div>
+      <div class="result-row px-3">
+        <span class="k">Rafter length <span class="text-mute">(hypotenuse)</span></span>
+        <span class="v" data-out-rafter>—</span>
+      </div>
+      <div class="result-row px-3">
+        <span class="k">Pitch multiplier</span>
+        <span class="v" data-out-mult>—</span>
+      </div>
+      <div class="result-row px-3">
+        <span class="k">Rise / Run</span>
+        <span class="v" data-out-rr>—</span>
+      </div>
+      {showOverhang && (
+        <div class="result-row px-3" data-overhang-row>
+          <span class="k">Total rafter <span class="text-mute">(+ horizontal overhang)</span></span>
+          <span class="v" data-out-total>—</span>
+        </div>
+      )}
+    </div>
+    <div class="callout callout-warn mt-4" role="note">
+      <strong>Estimate only.</strong> Not engineering advice and not a building-code compliance check.
+      Confirm pitches, spans, and lumber with local codes and a qualified pro before you build.
+    </div>
+  </div>
+
+  <div class="formula-strip" aria-label="Formulas">
+    pitch X/12 = 12 × (rise ÷ run) · angle = atan(rise ÷ run) · slope% = 100 × (rise ÷ run)<br />
+    rafter = √(rise² + run²) · multiplier = rafter ÷ run = √(1 + (rise ÷ run)²)
+    {showOverhang && (
+      <>
+        <br />
+        overhang add (horizontal) = overhang × multiplier · total rafter = hypotenuse + add
+      </>
+    )}
+  </div>
+</section>
+
+<script>
+  import {
+    fromRiseRun,
+    fromPitchX12,
+    fromAngleDegrees,
+    fromSlopePercent,
+    rafterWithHorizontalOverhang,
+    formatPitchSlash,
+    formatPitchColon,
+    round,
+    DEFAULT_RUN,
+  } from "../lib/roofPitch";
+
+  type Mode = "rise-run" | "pitch" | "angle" | "slope";
+  type Unit = "inches" | "feet" | "cm";
+
+  /** Convert a length between UI units (pitch X/12, °, % stay unchanged). */
+  function convertLength(value: number, from: Unit, to: Unit): number {
+    if (from === to || !Number.isFinite(value)) return value;
+    // Normalize to inches, then to target
+    let inches = value;
+    if (from === "feet") inches = value * 12;
+    else if (from === "cm") inches = value / 2.54;
+    if (to === "inches") return inches;
+    if (to === "feet") return inches / 12;
+    return inches * 2.54; // cm
+  }
+
+  function initRoot(root: HTMLElement) {
+    const form = root.querySelector("form") as HTMLFormElement;
+    const showOverhang = root.dataset.showOverhang === "1";
+    let mode: Mode = "rise-run";
+    let unit: Unit = "inches";
+
+    const riseEl = form.querySelector('[name="rise"]') as HTMLInputElement;
+    const runEl = form.querySelector('[name="run"]') as HTMLInputElement;
+    const pitchEl = form.querySelector('[name="pitch"]') as HTMLInputElement;
+    const angleEl = form.querySelector('[name="angle"]') as HTMLInputElement;
+    const slopeEl = form.querySelector('[name="slope"]') as HTMLInputElement;
+    const overhangEl = form.querySelector('[name="overhang"]') as HTMLInputElement | null;
+    const errEl = root.querySelector("[data-error]") as HTMLElement;
+    const runHint = root.querySelector("[data-run-hint]") as HTMLElement;
+    const fieldsPanel = root.querySelector("[data-fields]") as HTMLElement;
+    const diagramFrame = root.querySelector("[data-diagram-frame]") as HTMLElement;
+
+    const outPitch = root.querySelector("[data-out-pitch]") as HTMLElement;
+    const outPitchAlt = root.querySelector("[data-out-pitch-alt]") as HTMLElement;
+    const outDeg = root.querySelector("[data-out-deg]") as HTMLElement;
+    const outSlope = root.querySelector("[data-out-slope]") as HTMLElement;
+    const outRafter = root.querySelector("[data-out-rafter]") as HTMLElement;
+    const outMult = root.querySelector("[data-out-mult]") as HTMLElement;
+    const outRr = root.querySelector("[data-out-rr]") as HTMLElement;
+    const outTotal = root.querySelector("[data-out-total]") as HTMLElement | null;
+
+    const svg = root.querySelector("[data-diagram]") as SVGSVGElement;
+    const triFill = svg.querySelector("[data-tri-fill]") as SVGPolygonElement;
+    const runLine = svg.querySelector("[data-run-line]") as SVGLineElement;
+    const riseLine = svg.querySelector("[data-rise-line]") as SVGLineElement;
+    const rafLine = svg.querySelector("[data-raf-line]") as SVGLineElement;
+    const angleArc = svg.querySelector("[data-angle-arc]") as SVGPathElement;
+    const labelRun = svg.querySelector("[data-label-run]") as SVGTextElement;
+    const labelRise = svg.querySelector("[data-label-rise]") as SVGTextElement;
+    const labelRaf = svg.querySelector("[data-label-raf]") as SVGTextElement;
+    const labelAngle = svg.querySelector("[data-label-angle]") as SVGTextElement;
+    const labelPitch = svg.querySelector("[data-label-pitch]") as SVGTextElement;
+    const caption = root.querySelector("[data-diagram-caption]") as HTMLElement;
+
+    const modeOrder: Mode[] = ["rise-run", "pitch", "angle", "slope"];
+
+    function unitLabel(): string {
+      if (unit === "inches") return "in";
+      if (unit === "feet") return "ft";
+      return "cm";
+    }
+
+    function syncUnitLabels() {
+      root.querySelectorAll("[data-unit-label]").forEach((el) => {
+        el.textContent = `(${unitLabel()})`;
+      });
+    }
+
+    function showError(msg: string) {
+      if (!msg) {
+        errEl.hidden = true;
+        errEl.textContent = "";
+        return;
+      }
+      errEl.hidden = false;
+      errEl.textContent = msg;
+    }
+
+    function clearStaleOutputs() {
+      outPitch.textContent = "—";
+      outPitchAlt.textContent = "";
+      outDeg.textContent = "—";
+      outSlope.textContent = "—";
+      outRafter.textContent = "—";
+      outMult.textContent = "—";
+      outRr.textContent = "—";
+      if (outTotal) outTotal.textContent = "—";
+      diagramFrame.classList.add("is-stale");
+      labelRun.textContent = "run";
+      labelRise.textContent = "rise";
+      labelRaf.textContent = "rafter";
+      labelAngle.textContent = "θ";
+      labelPitch.textContent = "—";
+      caption.textContent = "Enter valid inputs to update the diagram";
+      // Soften triangle visually (keep last geometry but grey)
+      triFill.setAttribute("fill-opacity", "0.12");
+      runLine.setAttribute("stroke", "var(--diag-stale)");
+      riseLine.setAttribute("stroke", "var(--diag-stale)");
+      rafLine.setAttribute("stroke", "var(--diag-stale)");
+      angleArc.setAttribute("fill-opacity", "0.05");
+      angleArc.setAttribute("stroke", "var(--diag-stale)");
+    }
+
+    function markDiagramLive() {
+      diagramFrame.classList.remove("is-stale");
+      triFill.setAttribute("fill-opacity", "0.35");
+      runLine.setAttribute("stroke", "var(--diag-ink)");
+      riseLine.setAttribute("stroke", "var(--diag-ink)");
+      rafLine.setAttribute("stroke", "var(--diag-cedar)");
+      angleArc.setAttribute("fill-opacity", "0.2");
+      angleArc.setAttribute("stroke", "var(--diag-cedar)");
+    }
+
+    function setMode(next: Mode) {
+      mode = next;
+      root.querySelectorAll("[data-mode]").forEach((btn) => {
+        const b = btn as HTMLButtonElement;
+        const active = b.dataset.mode === next;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+        b.tabIndex = active ? 0 : -1;
+      });
+      root.querySelectorAll("[data-show]").forEach((field) => {
+        const el = field as HTMLElement;
+        const modes = (el.dataset.show || "").split(/\s+/);
+        el.classList.toggle("hidden", !modes.includes(next));
+      });
+      const activeTab = root.querySelector(`[data-mode="${next}"]`) as HTMLElement | null;
+      if (activeTab && fieldsPanel) {
+        fieldsPanel.setAttribute("aria-labelledby", activeTab.id);
+      }
+      if (next !== "rise-run") {
+        runHint.textContent =
+          "Horizontal run. Defaults to 12 (editable). When driving from pitch / angle / slope %, rise is solved from this run.";
+        if (!runEl.value || parseFloat(runEl.value) <= 0) runEl.value = String(DEFAULT_RUN);
+      } else {
+        runHint.textContent = "Horizontal run of the triangle.";
+      }
+      compute();
+    }
+
+    function rescaleLengthInput(el: HTMLInputElement | null, from: Unit, to: Unit) {
+      if (!el) return;
+      const raw = el.value.trim();
+      if (raw === "") return;
+      const n = parseFloat(raw);
+      if (!Number.isFinite(n)) return;
+      const converted = convertLength(n, from, to);
+      el.value = String(round(converted, 6));
+    }
+
+    function setUnit(next: Unit) {
+      if (next === unit) return;
+      const prev = unit;
+      // Rescale length fields so displayed values stay physically consistent
+      rescaleLengthInput(riseEl, prev, next);
+      rescaleLengthInput(runEl, prev, next);
+      rescaleLengthInput(overhangEl, prev, next);
+      // Pitch X/12, degrees, slope % are dimensionless / angle — leave alone
+      unit = next;
+      root.querySelectorAll("[data-unit]").forEach((btn) => {
+        const b = btn as HTMLButtonElement;
+        const active = b.dataset.unit === next;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      syncUnitLabels();
+      compute();
+    }
+
+    function parseNum(el: HTMLInputElement | null): number {
+      if (!el) return NaN;
+      return parseFloat(el.value);
+    }
+
+    /** Empty overhang → 0; non-finite or negative → null (caller shows error). */
+    function parseOverhang(): number | null {
+      if (!overhangEl) return 0;
+      const raw = overhangEl.value.trim();
+      if (raw === "") return 0;
+      const oh = parseFloat(raw);
+      if (!Number.isFinite(oh) || oh < 0) return null;
+      return oh;
+    }
+
+    function compute(e?: Event) {
+      if (e) e.preventDefault();
+      showError("");
+
+      const run = parseNum(runEl);
+      let parts = null as ReturnType<typeof fromRiseRun>;
+
+      if (mode === "rise-run") {
+        parts = fromRiseRun(parseNum(riseEl), run);
+        if (!parts) {
+          showError("Enter a non-negative rise and a run greater than zero.");
+          clearStaleOutputs();
+          return;
+        }
+        pitchEl.value = String(round(parts.pitchXPer12, 4));
+        angleEl.value = String(round(parts.degrees, 4));
+        slopeEl.value = String(round(parts.slopePercent, 4));
+      } else if (mode === "pitch") {
+        const lockedRun = run > 0 ? run : DEFAULT_RUN;
+        if (!(run > 0)) runEl.value = String(DEFAULT_RUN);
+        parts = fromPitchX12(parseNum(pitchEl), lockedRun);
+        if (!parts) {
+          showError("Enter a non-negative pitch X and a run greater than zero.");
+          clearStaleOutputs();
+          return;
+        }
+        riseEl.value = String(round(parts.rise, 4));
+        angleEl.value = String(round(parts.degrees, 4));
+        slopeEl.value = String(round(parts.slopePercent, 4));
+      } else if (mode === "angle") {
+        const lockedRun = run > 0 ? run : DEFAULT_RUN;
+        if (!(run > 0)) runEl.value = String(DEFAULT_RUN);
+        parts = fromAngleDegrees(parseNum(angleEl), lockedRun);
+        if (!parts) {
+          showError("Enter an angle from 0° up to (but not including) 90°, and a run greater than zero.");
+          clearStaleOutputs();
+          return;
+        }
+        riseEl.value = String(round(parts.rise, 4));
+        pitchEl.value = String(round(parts.pitchXPer12, 4));
+        slopeEl.value = String(round(parts.slopePercent, 4));
+      } else {
+        const lockedRun = run > 0 ? run : DEFAULT_RUN;
+        if (!(run > 0)) runEl.value = String(DEFAULT_RUN);
+        parts = fromSlopePercent(parseNum(slopeEl), lockedRun);
+        if (!parts) {
+          showError("Enter a non-negative slope % and a run greater than zero.");
+          clearStaleOutputs();
+          return;
+        }
+        riseEl.value = String(round(parts.rise, 4));
+        pitchEl.value = String(round(parts.pitchXPer12, 4));
+        angleEl.value = String(round(parts.degrees, 4));
+      }
+
+      let oh: number | null = 0;
+      if (showOverhang && overhangEl) {
+        oh = parseOverhang();
+        if (oh === null) {
+          showError("Enter a non-negative overhang (horizontal), or leave empty for 0.");
+          clearStaleOutputs();
+          return;
+        }
+      }
+
+      markDiagramLive();
+      const u = unitLabel();
+      outPitch.textContent = formatPitchSlash(parts.pitchXPer12, 2);
+      outPitchAlt.textContent = `also ${formatPitchColon(parts.pitchXPer12, 2)}`;
+      outDeg.textContent = `${round(parts.degrees, 2)}°`;
+      outSlope.textContent = `${round(parts.slopePercent, 2)}%`;
+      outRafter.textContent = `${round(parts.rafterLength, 3)} ${u}`;
+      outMult.textContent = `${round(parts.multiplier, 4)}`;
+      outRr.textContent = `${round(parts.rise, 3)} / ${round(parts.run, 3)} ${u}`;
+
+      if (showOverhang && overhangEl && outTotal && oh !== null) {
+        const total = rafterWithHorizontalOverhang(parts.rafterLength, oh, parts.multiplier);
+        outTotal.textContent = total !== null ? `${round(total, 3)} ${u}` : "—";
+      }
+
+      updateDiagram(parts.rise, parts.run, parts.degrees, parts.pitchXPer12, parts.rafterLength);
+    }
+
+    function updateDiagram(
+      rise: number,
+      run: number,
+      degrees: number,
+      pitchX: number,
+      rafter: number,
+    ) {
+      const originX = 56;
+      const originY = 228;
+      const maxW = 280;
+      const maxH = 160;
+      const ratio = rise / run;
+      let drawW = maxW;
+      let drawH = drawW * ratio;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH / (ratio || 1e-9);
+      }
+      if (!Number.isFinite(drawW) || drawW <= 0) drawW = maxW * 0.5;
+      if (!Number.isFinite(drawH) || drawH < 0) drawH = 0;
+
+      const x0 = originX;
+      const y0 = originY;
+      const x1 = originX + drawW;
+      const y1 = originY;
+      const x2 = originX + drawW;
+      const y2 = originY - drawH;
+
+      triFill.setAttribute("points", `${x0},${y0} ${x1},${y1} ${x2},${y2}`);
+      runLine.setAttribute("x1", String(x0));
+      runLine.setAttribute("y1", String(y0));
+      runLine.setAttribute("x2", String(x1));
+      runLine.setAttribute("y2", String(y1));
+      riseLine.setAttribute("x1", String(x1));
+      riseLine.setAttribute("y1", String(y1));
+      riseLine.setAttribute("x2", String(x2));
+      riseLine.setAttribute("y2", String(y2));
+      rafLine.setAttribute("x1", String(x0));
+      rafLine.setAttribute("y1", String(y0));
+      rafLine.setAttribute("x2", String(x2));
+      rafLine.setAttribute("y2", String(y2));
+
+      const arcR = Math.min(36, drawW * 0.22);
+      const theta = Math.atan(ratio || 0);
+      const ax = x0 + arcR * Math.cos(theta);
+      const ay = y0 - arcR * Math.sin(theta);
+      const large = 0;
+      angleArc.setAttribute(
+        "d",
+        `M ${x0 + arcR} ${y0} A ${arcR} ${arcR} 0 ${large} 0 ${ax} ${ay} L ${x0} ${y0} Z`,
+      );
+
+      const u = unitLabel();
+      labelRun.textContent = `run ${round(run, 2)} ${u}`;
+      labelRun.setAttribute("x", String((x0 + x1) / 2));
+      labelRun.setAttribute("y", String(y0 + 22));
+
+      labelRise.textContent = `rise ${round(rise, 2)} ${u}`;
+      labelRise.setAttribute("x", String(x1 + 12));
+      labelRise.setAttribute("y", String((y0 + y2) / 2));
+
+      labelRaf.textContent = `rafter ${round(rafter, 2)} ${u}`;
+      labelRaf.setAttribute("x", String((x0 + x2) / 2 - 8));
+      labelRaf.setAttribute("y", String((y0 + y2) / 2 - 10));
+
+      labelAngle.textContent = `${round(degrees, 1)}°`;
+      labelAngle.setAttribute("x", String(x0 + arcR + 6));
+      labelAngle.setAttribute("y", String(y0 - 8));
+
+      labelPitch.textContent = formatPitchSlash(pitchX, 2);
+      caption.textContent = `${formatPitchSlash(pitchX, 2)} · ${round(degrees, 1)}° · multiplier ${round(Math.sqrt(1 + ratio * ratio), 4)}`;
+    }
+
+    root.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => setMode((btn as HTMLButtonElement).dataset.mode as Mode));
+    });
+
+    // Arrow-key tablist navigation (N3)
+    const tablist = root.querySelector('[role="tablist"]') as HTMLElement | null;
+    tablist?.addEventListener("keydown", (ev: KeyboardEvent) => {
+      const key = ev.key;
+      if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+      ev.preventDefault();
+      const idx = modeOrder.indexOf(mode);
+      let nextIdx = idx;
+      if (key === "ArrowRight") nextIdx = (idx + 1) % modeOrder.length;
+      else if (key === "ArrowLeft") nextIdx = (idx - 1 + modeOrder.length) % modeOrder.length;
+      else if (key === "Home") nextIdx = 0;
+      else if (key === "End") nextIdx = modeOrder.length - 1;
+      const nextMode = modeOrder[nextIdx];
+      setMode(nextMode);
+      (root.querySelector(`[data-mode="${nextMode}"]`) as HTMLButtonElement | null)?.focus();
+    });
+
+    root.querySelectorAll("[data-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => setUnit((btn as HTMLButtonElement).dataset.unit as Unit));
+    });
+
+    form.addEventListener("submit", compute);
+    form.addEventListener("input", () => compute());
+
+    root.querySelector("[data-reset]")?.addEventListener("click", () => {
+      riseEl.value = "4";
+      runEl.value = "12";
+      pitchEl.value = "4";
+      angleEl.value = "18.435";
+      slopeEl.value = "33.333";
+      if (overhangEl) overhangEl.value = "0";
+      setMode("rise-run");
+      showError("");
+    });
+
+    syncUnitLabels();
+    compute();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-rpc]").forEach(initRoot);
+</script>

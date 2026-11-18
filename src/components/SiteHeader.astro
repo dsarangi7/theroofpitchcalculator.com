@@ -1,0 +1,82 @@
+---
+interface Props {
+  current?: "home" | "rafter" | "about" | "contact" | "none";
+}
+const { current = "none" } = Astro.props;
+
+const faqHref = current === "rafter" ? "/rafter-length-calculator/#faq" : "/#faq";
+
+const linkClass = (active: boolean) =>
+  [
+    "inline-flex min-h-11 items-center rounded-[6px] px-2.5 py-2 no-underline text-sm sm:px-3",
+    active ? "bg-cedar-soft font-semibold text-ink" : "text-body hover:bg-hairline-soft hover:text-ink",
+  ].join(" ");
+---
+
+<header class="site-header sticky top-0 z-40 border-b border-hairline bg-canvas-elevated/95 backdrop-blur supports-[backdrop-filter]:bg-canvas-elevated/90">
+  <div class="site-wrap flex flex-wrap items-center justify-between gap-2 py-2.5 sm:gap-3 sm:py-3.5">
+    <a
+      href="/"
+      class="group inline-flex min-h-11 items-center gap-2 no-underline text-ink hover:text-ink"
+      aria-label="The Roof Pitch Calculator home"
+    >
+      <img
+        src="/icons/android-chrome-192x192.png"
+        width="32"
+        height="32"
+        alt=""
+        class="h-8 w-8 rounded-[6px]"
+        decoding="async"
+      />
+      <span class="font-display text-[15px] font-semibold tracking-tight sm:text-base">
+        The Roof Pitch Calculator
+      </span>
+    </a>
+    <div class="flex flex-wrap items-center gap-0.5 sm:gap-1">
+      <nav class="flex flex-wrap items-center gap-0.5 text-sm sm:gap-1" aria-label="Primary">
+        <a href="/" class={linkClass(current === "home")} aria-current={current === "home" ? "page" : undefined}>Pitch</a>
+        <a href="/rafter-length-calculator/" class={linkClass(current === "rafter")} aria-current={current === "rafter" ? "page" : undefined}>Rafter</a>
+        <a href={faqHref} class={linkClass(false)}>FAQ</a>
+        <a href="/about/" class={linkClass(current === "about")} aria-current={current === "about" ? "page" : undefined}>About</a>
+        <a href="/contact/" class={linkClass(current === "contact")} aria-current={current === "contact" ? "page" : undefined}>Contact</a>
+      </nav>
+      <button
+        type="button"
+        class="theme-toggle ml-1"
+        data-theme-toggle
+        aria-label="Toggle light and dark mode"
+        title="Toggle theme"
+      >
+        <svg class="icon-moon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z" />
+        </svg>
+        <svg class="icon-sun h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var KEY = "rpc-theme";
+    function apply(theme) {
+      var dark = theme === "dark";
+      document.documentElement.classList.toggle("dark", dark);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", dark ? "#c4895a" : "#8B5E3C");
+    }
+    function current() {
+      return document.documentElement.classList.contains("dark") ? "dark" : "light";
+    }
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest && e.target.closest("[data-theme-toggle]");
+      if (!btn) return;
+      var next = current() === "dark" ? "light" : "dark";
+      try { localStorage.setItem(KEY, next); } catch (_) {}
+      apply(next);
+    });
+  })();
+</script>

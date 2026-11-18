@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout
+  title="About | The Roof Pitch Calculator"
+  description="About The Roof Pitch Calculator — free educational roof pitch, angle, slope, and rafter length tool with a live diagram."
+  canonicalPath="/about/"
+>
+  <SiteHeader slot="header" current="about" />
+  <div class="site-wrap prose-seo py-10">
+    <h1 class="text-3xl tracking-tight">About The Roof Pitch Calculator</h1>
+    <p class="mt-4">
+      <strong>The Roof Pitch Calculator</strong> (<strong>theroofpitchcalculator.com</strong>) is a free,
+      private, educational tool for roof pitch geometry: X/12 pitch, degrees, slope percent, rafter length,
+      and the carpentry pitch multiplier — with a live labeled diagram.
+    </p>
+    <p>
+      We aim for clear math and calm craft UI — no fake testimonials, no roof-cost ZIP lead-gen, no chat widgets.
+      Calculations run in your browser. Results are estimates, not engineering or code compliance.
+    </p>
+    <p>
+      Start with the <a href="/">roof pitch calculator</a> or the
+      <a href="/rafter-length-calculator/">rafter length calculator</a>. Questions:
+      <a href="/contact/">contact</a>.
+    </p>
+  </div>
+  <SiteFooter slot="footer" />
+</BaseLayout>

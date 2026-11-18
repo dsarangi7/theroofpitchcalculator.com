@@ -1,0 +1,35 @@
+---
+import { pitchChart, round } from "../lib/roofPitch";
+
+const rows = pitchChart(1, 12);
+---
+
+<section class="card mt-8" aria-labelledby="chart-heading">
+  <h2 id="chart-heading" class="mb-2 text-lg">Roof pitch chart (1/12 – 12/12)</h2>
+  <p class="mb-4 text-sm text-mute">
+    Degrees, slope percent, and pitch multiplier for each standard X/12 pitch (run = 12 units).
+    Chart covers common pitches through 12/12; for steeper pitches use the calculator above.
+  </p>
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[320px] text-left text-sm">
+      <thead>
+        <tr class="border-b border-hairline text-mute">
+          <th class="py-2 pr-3 font-medium">Pitch</th>
+          <th class="py-2 pr-3 font-medium">Angle</th>
+          <th class="py-2 pr-3 font-medium">Slope %</th>
+          <th class="py-2 font-medium">Multiplier</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr class="border-b border-hairline last:border-0">
+            <td class="py-2 pr-3 font-semibold tabular-nums text-ink">{row.x}/12</td>
+            <td class="py-2 pr-3 tabular-nums text-body">{round(row.degrees, 2)}°</td>
+            <td class="py-2 pr-3 tabular-nums text-body">{round(row.slopePercent, 2)}%</td>
+            <td class="py-2 tabular-nums text-body">{round(row.multiplier, 4)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

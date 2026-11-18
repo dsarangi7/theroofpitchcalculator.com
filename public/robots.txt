@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://theroofpitchcalculator.com/sitemap-index.xml

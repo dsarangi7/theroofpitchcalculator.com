@@ -1,0 +1,89 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Disclaimer from "../../components/Disclaimer.astro";
+import PitchCalculator from "../../components/PitchCalculator.astro";
+import PitchChart from "../../components/PitchChart.astro";
+import FaqPitch, { rafterFaqItems } from "../../components/FaqPitch.astro";
+
+const site = Astro.site?.toString().replace(/\/$/, "") || "https://theroofpitchcalculator.com";
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: rafterFaqItems.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+
+const webAppLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Rafter Length Calculator",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  url: site + "/rafter-length-calculator/",
+  description:
+    "Free rafter length calculator from roof pitch, rise/run, angle, or slope %. Optional horizontal overhang. Live diagram. Educational estimate only.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@type": "Organization", name: "The Roof Pitch Calculator", url: site },
+};
+---
+
+<BaseLayout
+  title="Rafter Length Calculator (Free) | Pitch, Overhang & Multiplier"
+  description="Free rafter length calculator with live diagram. From rise/run, X/12 pitch, degrees, or slope %. Optional horizontal overhang. Educational estimate — not engineering advice."
+  canonicalPath="/rafter-length-calculator/"
+  jsonLd={[webAppLd, faqLd]}
+>
+  <SiteHeader slot="header" current="rafter" />
+
+  <div class="site-wrap py-8 sm:py-10">
+    <Disclaimer />
+
+    <section class="hero mt-8 mb-8">
+      <p class="eyebrow">Hypotenuse · Optional overhang</p>
+      <h1 class="text-3xl sm:text-[42px] sm:leading-tight tracking-tight">
+        Rafter Length Calculator
+      </h1>
+      <p class="lede mt-3 max-w-2xl text-[17px] leading-7 text-body">
+        Same bidirectional pitch math as the
+        <a href="/" class="font-medium">roof pitch calculator</a>, with optional
+        <strong class="font-semibold text-ink">horizontal overhang</strong>.
+        Extra length along the slope = overhang × pitch multiplier.
+      </p>
+    </section>
+
+    <PitchCalculator showOverhang={true} heading="Calculate rafter length" />
+
+    <PitchChart />
+
+    <article class="prose-seo mt-14" aria-labelledby="rafter-guide">
+      <h2 id="rafter-guide">How rafter length is calculated</h2>
+      <p>
+        For a right triangle with rise and run, the common rafter (to the wall line) is the hypotenuse:
+        <strong>√(rise² + run²)</strong>. Equivalently, rafter = run × pitch multiplier, where
+        multiplier = √(1 + (rise ÷ run)²).
+      </p>
+      <p>
+        <strong>Overhang</strong> on this page is measured <em>horizontally</em> (projection along the run).
+        Length to add along the slope = overhang × multiplier. Total rafter ≈ triangle hypotenuse + that add.
+        If your tape measures overhang along the slope instead, do not use the horizontal add — measure directly.
+      </p>
+      <p>
+        Examples: <strong>4/12</strong> over a 12-unit run → rafter ≈ 12.649; <strong>6/12</strong> → ≈ 13.416.
+        A 2-unit horizontal overhang on a 4/12 multiplies by ≈ 1.054 → about 2.11 units along the slope.
+      </p>
+      <p>
+        Educational geometry only — not engineering advice, not code compliance. Confirm with local codes and a pro.
+      </p>
+    </article>
+
+    <FaqPitch variant="rafter" />
+  </div>
+
+  <SiteFooter slot="footer" current="rafter" />
+</BaseLayout>

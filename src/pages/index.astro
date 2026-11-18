@@ -1,0 +1,102 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Disclaimer from "../components/Disclaimer.astro";
+import PitchCalculator from "../components/PitchCalculator.astro";
+import PitchChart from "../components/PitchChart.astro";
+import FaqPitch, { pitchFaqItems } from "../components/FaqPitch.astro";
+
+const site = Astro.site?.toString().replace(/\/$/, "") || "https://theroofpitchcalculator.com";
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: pitchFaqItems.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+
+const webAppLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Roof Pitch Calculator",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  url: site + "/",
+  description:
+    "Free roof pitch calculator: convert rise/run, X/12 pitch, degrees, and slope percent. Live diagram, rafter length, and pitch multiplier. Educational estimate only.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@type": "Organization", name: "The Roof Pitch Calculator", url: site },
+};
+---
+
+<BaseLayout
+  title="Roof Pitch Calculator (Free) | Angle, Slope % & Rafter Length"
+  description="Free roof pitch calculator with live diagram. Convert rise/run, X/12 pitch, degrees, and slope percent. Get rafter length and pitch multiplier. Educational estimate — not engineering advice."
+  canonicalPath="/"
+  jsonLd={[webAppLd, faqLd]}
+>
+  <SiteHeader slot="header" current="home" />
+
+  <div class="site-wrap py-8 sm:py-10">
+    <Disclaimer />
+
+    <section class="hero mt-8 mb-8">
+      <p class="eyebrow">Carpentry geometry · Live diagram</p>
+      <h1 class="text-3xl sm:text-[42px] sm:leading-tight tracking-tight">
+        Roof Pitch Calculator
+      </h1>
+      <p class="lede mt-3 max-w-2xl text-[17px] leading-7 text-body">
+        Find pitch as <strong class="font-semibold text-ink">X/12</strong>, angle in degrees, slope percent,
+        rafter length, and the carpentry <strong class="font-semibold text-ink">pitch multiplier</strong> —
+        from any input. Built as a careful craft tool, not a lead-gen maze.
+      </p>
+      <p class="mt-3 text-sm text-mute">
+        Also need span + overhang?
+        <a href="/rafter-length-calculator/" class="font-medium">Rafter length calculator</a>.
+      </p>
+    </section>
+
+    <!-- AdSense intentionally omitted. Do not add empty visible ad slots. -->
+
+    <PitchCalculator heading="Calculate roof pitch" />
+
+    <PitchChart />
+
+    <article class="prose-seo mt-14" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">How to calculate roof pitch</h2>
+      <p>
+        Roof pitch is the ratio of <strong>rise</strong> (vertical) to <strong>run</strong> (horizontal).
+        In U.S. carpentry it is usually expressed as <strong>X/12</strong> — inches of rise per 12 inches of run.
+        Example: a <strong>4/12</strong> roof rises 4 units for every 12 of run (~18.43°, ~33.3% slope).
+      </p>
+      <p>
+        You can drive this calculator from rise + run, from pitch X/12, from an angle in degrees, or from slope percent.
+        When you use pitch, angle, or slope %, <strong>run defaults to 12</strong> and rise is solved
+        (rise = X × run/12, or run × tan(θ), or run × s/100). Change run if you need a different base length.
+      </p>
+      <h3>Worked examples</h3>
+      <ul>
+        <li><strong>4/12</strong> → ≈ 18.43°, slope ≈ 33.33%, multiplier ≈ 1.0541</li>
+        <li><strong>6/12</strong> → ≈ 26.57°, slope = 50%, multiplier ≈ 1.1180</li>
+        <li><strong>22.5°</strong> → pitch ≈ 4.97/12 (run defaults to 12, editable)</li>
+      </ul>
+      <p>
+        Rafter length for the triangle is the hypotenuse √(rise² + run²). The pitch multiplier equals rafter ÷ run —
+        multiply a horizontal overhang by it to get length along the slope. See the
+        <a href="/rafter-length-calculator/">rafter length calculator</a> for optional overhang.
+      </p>
+      <p>
+        This site is an <strong>educational estimate</strong> only. It is not engineering advice and does not check
+        building-code compliance. Verify with local codes and a licensed professional before you build.
+      </p>
+    </article>
+
+    <FaqPitch />
+  </div>
+
+  <SiteFooter slot="footer" current="home" />
+</BaseLayout>

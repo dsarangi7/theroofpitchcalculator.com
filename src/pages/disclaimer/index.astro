@@ -1,0 +1,44 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+---
+
+<BaseLayout
+  title="Disclaimer & Terms | The Roof Pitch Calculator"
+  description="Disclaimer for The Roof Pitch Calculator. Educational estimate only — not engineering advice, not building-code compliance."
+  canonicalPath="/disclaimer/"
+>
+  <SiteHeader slot="header" />
+  <div class="site-wrap prose-seo py-10">
+    <h1 class="text-3xl tracking-tight">Disclaimer & Terms of Use</h1>
+    <p class="text-sm text-mute">Last updated: September 22, 2026</p>
+    <p class="mt-4">
+      The Roof Pitch Calculator provides educational geometry estimates for roof pitch, angle, slope percent,
+      rafter length, and pitch multiplier. Results are approximate tools for learning and planning conversations —
+      not stamped drawings.
+    </p>
+    <h2>Not engineering advice</h2>
+    <p>
+      Nothing on this site is structural engineering, architectural, or construction advice. Do not use these
+      numbers as a substitute for calculations by a licensed professional.
+    </p>
+    <h2>Not building-code compliance</h2>
+    <p>
+      This tool does not check local building codes, snow/wind loads, span tables, or material specifications.
+      Always verify with your authority having jurisdiction and a qualified builder or designer before cutting lumber
+      or ordering materials.
+    </p>
+    <h2>Estimate only</h2>
+    <p>
+      Inputs are idealized right-triangle geometry. Real roofs include hips, valleys, birdsmouths, ridge boards,
+      and other details this calculator does not model.
+    </p>
+    <h2>Limitation</h2>
+    <p>
+      To the maximum extent permitted by law, The Roof Pitch Calculator and its operators are not liable for decisions
+      made using these estimates. Use at your own risk.
+    </p>
+  </div>
+  <SiteFooter slot="footer" />
+</BaseLayout>
