@@ -24,7 +24,6 @@ const {
 const site = (Astro.site?.toString() || "https://theroofpitchcalculator.com").replace(/\/$/, "");
 const canonicalUrl = new URL(canonicalPath, site + "/").href;
 const ogUrl = new URL(ogImage, site + "/").href;
-const ga4 = import.meta.env.PUBLIC_GA4_ID as string | undefined;
 ---
 
 <!doctype html>
@@ -84,17 +83,14 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID as string | undefined;
       />
     )}
 
-    {ga4 && (
-      <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`}></script>
-        <script is:inline define:vars={{ ga4 }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag("js", new Date());
-          gtag("config", ga4);
-        </script>
-      </>
-    )}
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PWT9ZXP3TL"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-PWT9ZXP3TL');
+    </script>
   </head>
   <body class="min-h-screen flex flex-col">
     <a
